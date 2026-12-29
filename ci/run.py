@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ci-output"
@@ -22,7 +23,7 @@ def execute(args, log, timeout=90):
     print("+", " ".join(command))
     target = OUT / log
     # Keep warnings separate from machine-readable xcresulttool output.
-    diagnostics = ((OUT / "summary-stderr.log").open("wb") if log == "tests.json"
+    diagnostics = ((OUT / (target.stem + "-stderr.log")).open("wb") if log.endswith(".json")
                    else nullcontext(subprocess.STDOUT))
     with target.open("wb") as stream, diagnostics as err:
         code = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=err,
@@ -34,25 +35,39 @@ def execute(args, log, timeout=90):
     return text
 
 
-def choose_destination(text):
-    """Use Xcode's *eligible* destinations, excluding placeholders and devices."""
-    choices = []
-    for line in text.split("Ineligible destinations", 1)[0].splitlines():
-        fields = {}
-        for pair in line.strip().strip("{}").split(","):
-            key, _, value = pair.partition(":")
-            fields[key.strip()] = value.strip()
-        name = fields.get("name", "")
-        udid = fields.get("id", "")
-        if (fields.get("platform") != "iOS Simulator" or not name.startswith("iPhone ")
-                or not re.fullmatch(r"[a-fA-F0-9-]{36}", udid) or "error" in fields):
-            continue
-        version = tuple(int(n) for n in re.findall(r"\d+", fields.get("OS", "")))
-        choices.append((version, name == "iPhone 17 Pro", name, udid))
-    if not choices:
-        raise RuntimeError("No eligible iPhone simulator. Inspect destinations.log and Xcode version.")
-    version, _, name, udid = max(choices)
-    return udid, f"{name} / iOS {'.'.join(map(str, version))}"
+def select_iphone(inventory):
+    """Use CoreSimulator's inventory, even if Xcode only lists a placeholder."""
+    runtimes = [r for r in inventory["runtimes"] if r.get("isAvailable")
+                and ".SimRuntime.iOS-" in r["identifier"]]
+    runtimes.sort(key=lambda r: tuple(map(int, r["version"].split("."))), reverse=True)
+    for runtime in runtimes:
+        devices = inventory["devices"].get(runtime["identifier"], [])
+        phones = [d for d in devices if d.get("isAvailable") and d["name"].startswith("iPhone ")]
+        if phones:
+            device = max(phones, key=lambda d: (d["name"] == "iPhone 17 Pro", d["name"]))
+            return device["udid"], f"{device['name']} / iOS {runtime['version']}"
+    if not runtimes:
+        return None
+    runtime = runtimes[0]
+    types = runtime.get("supportedDeviceTypes") or inventory.get("devicetypes", [])
+    phones = [d for d in types if d["name"].startswith("iPhone ")]
+    if not phones:
+        return None
+    model = max(phones, key=lambda d: (d["name"] == "iPhone 17 Pro", d["name"]))
+    udid = execute(["xcrun", "simctl", "create", "Sprout CI", model["identifier"],
+                    runtime["identifier"]], "create.log").strip().splitlines()[-1]
+    return udid, f"{model['name']} / iOS {runtime['version']}"
+
+
+def simulator():
+    # On a cold VM the runtime images may still be mounting on the first call.
+    for delay in (0, 5, 15):
+        time.sleep(delay)
+        inventory = json.loads(execute(["xcrun", "simctl", "list", "-j"], "simulators.json"))
+        phone = select_iphone(inventory)
+        if phone:
+            return phone
+    raise RuntimeError("No available iPhone runtime. See simulators.json and xcode.log.")
 
 
 def extract_pngs(raw):
@@ -122,17 +137,18 @@ def run(temp):
     result = temp / "Tests.xcresult"
     try:
         print(execute(["xcodebuild", "-version"], "xcode.log"))
-        destinations = execute(PROJECT + ["-showdestinations"], "destinations.log")
-        udid, device = choose_destination(destinations)
+        udid, device = simulator()
         print(device, udid)
         (OUT / "device.txt").write_text(device + "\n" + udid + "\n", encoding="utf-8")
-        base = PROJECT + ["-configuration", "Debug", "-destination", "platform=iOS Simulator,id=" + udid,
+        execute(["xcrun", "simctl", "bootstatus", udid, "-b"], "boot.log", 210)
+        execute(PROJECT + ["-sdk", "iphonesimulator", "-showdestinations"], "destinations.log")
+        base = PROJECT + ["-configuration", "Debug", "-sdk", "iphonesimulator",
+                          "-destination", "platform=iOS Simulator,id=" + udid,
                           "-derivedDataPath", temp / "DerivedData", "-parallel-testing-enabled", "NO"]
         execute(base + ["build-for-testing"], "build.log", 360)
-        print("Build succeeded. Booting simulator.")
-        execute(["xcrun", "simctl", "bootstatus", udid, "-b"], "boot.log", 210)
+        print("Build succeeded. Running tests.")
         execute(base + ["-resultBundlePath", result, "test-without-building"], "test.log", 300)
-    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+    except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
         problems.append(str(exc))
 
     if result.is_dir():
