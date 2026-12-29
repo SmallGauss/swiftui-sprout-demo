@@ -2,6 +2,7 @@
 from contextlib import nullcontext
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import shutil
@@ -108,7 +109,7 @@ def extract_pngs(raw):
 
 def summarize(problems, device):
     errors = []
-    for name in ("build.log", "test.log", "destinations.log", "boot.log", "export.log"):
+    for name in ("build.log", "test.log", "boot.log", "export.log"):
         path = OUT / name
         if not path.exists():
             continue
@@ -140,14 +141,17 @@ def run(temp):
         udid, device = simulator()
         print(device, udid)
         (OUT / "device.txt").write_text(device + "\n" + udid + "\n", encoding="utf-8")
-        execute(["xcrun", "simctl", "bootstatus", udid, "-b"], "boot.log", 210)
-        execute(PROJECT + ["-sdk", "iphonesimulator", "-showdestinations"], "destinations.log")
         base = PROJECT + ["-configuration", "Debug", "-sdk", "iphonesimulator",
-                          "-destination", "platform=iOS Simulator,id=" + udid,
                           "-derivedDataPath", temp / "DerivedData", "-parallel-testing-enabled", "NO"]
-        execute(base + ["build-for-testing"], "build.log", 360)
-        print("Build succeeded. Running tests.")
-        execute(base + ["-resultBundlePath", result, "test-without-building"], "test.log", 300)
+        # Build before boot to keep the simulator and the Swift compiler from
+        # contending for RAM on a standard runner. No destination scan is required.
+        execute(base + ["-destination", "generic/platform=iOS Simulator", "-jobs", "2",
+                        "ARCHS=" + platform.machine(), "build-for-testing"], "build.log", 420)
+        print("Build succeeded. Booting", device)
+        execute(["xcrun", "simctl", "bootstatus", udid, "-b"], "boot.log", 210)
+        execute(base + ["-destination", "platform=iOS Simulator,id=" + udid,
+                        "-destination-timeout", "120", "-resultBundlePath", result,
+                        "test-without-building"], "test.log", 330)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
         problems.append(str(exc))
 

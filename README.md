@@ -4,8 +4,8 @@
 
 ## 一次构建会做什么
 
-1. 在标准 `macos-26` 运行器上用 CoreSimulator 查询并启动 iPhone 模拟器，优先使用最新可用系统上的 iPhone 17 Pro。没有预建设备时，使用已安装的 iOS 运行时创建设备。
-2. 构建 App 和两个测试目标，运行 XCTest 与 XCUITest。两项单元测试检查上下界、撤销和重置，一项界面测试操作真实按钮并核对文案和状态。
+1. 在标准 `macos-26` 运行器上用 CoreSimulator 选择 iPhone，优先使用最新可用系统上的 iPhone 17 Pro。没有预建设备时，使用已安装的 iOS 运行时创建设备。
+2. 构建 App 和两个测试目标，再启动选中的模拟器，运行 XCTest 与 XCUITest。两项单元测试检查上下界、撤销和重置，一项界面测试操作真实按钮并核对文案和状态。
 3. 从测试附件导出初始、首次浇水和开花三张 PNG。任一阶段失败、测试通过数不足三项或截图缺失，工作流都返回失败。已生成的日志和截图仍会尝试上传。
 4. Windows 助手按提交 SHA 查找运行记录，等待结果并下载到 `.runs/<运行编号>-<尝试次数>/`。相同分支的新推送会取消旧的未完成运行。
 
@@ -48,7 +48,7 @@ git commit -m "Adjust the watering hint"
 | 下载目录中的文件 | 用途 |
 | --- | --- |
 | `errors.txt` | 先看第一条错误、相对文件路径和行号。成功时给出通过提示 |
-| `xcode.log`、`destinations.log`、`device.txt`、`boot.log` | 复核 Xcode、可用目标、选中的模拟器和启动过程 |
+| `xcode.log`、`simulators.json`、`device.txt`、`boot.log` | 复核 Xcode、可用目标、选中的模拟器和启动过程 |
 | `build.log`、`test.log` | 查看完整编译输出和测试过程。若编译失败，不会生成测试日志 |
 | `tests.json`、`attachments.json`、`export.log` | 复核通过数、失败信息和截图导出记录 |
 | `screenshots/01-start.png`、`02-watered.png`、`03-grown.png` | 查看模拟器上三个阶段的全屏截图 |
