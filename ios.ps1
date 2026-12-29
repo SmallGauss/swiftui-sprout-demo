@@ -41,10 +41,10 @@ try {
     $env:GH_HOST = 'github.com'
     $env:GH_PROMPT_DISABLED = '1'
     $env:GIT_TERMINAL_PROMPT = '0'
-    $git = (Get-Command 'git.exe' -CommandType Application -ErrorAction Stop).Source
+    $git = Get-Command 'git.exe' -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
     $gh = Join-Path $PSScriptRoot '.tools\gh\bin\gh.exe'
     if (-not (Test-Path -LiteralPath $gh -PathType Leaf)) {
-        $gh = (Get-Command 'gh.exe' -CommandType Application -ErrorAction Stop).Source
+        $gh = Get-Command 'gh.exe' -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
     }
     $env:PATH = "$(Split-Path -Parent $gh);$savedPath"
     if ($Command -eq 'doctor') {

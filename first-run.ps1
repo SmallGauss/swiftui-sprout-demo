@@ -16,7 +16,7 @@ try {
     }
     $gh = Join-Path $PSScriptRoot '.tools\gh\bin\gh.exe'
     if (-not (Test-Path -LiteralPath $gh -PathType Leaf)) {
-        $gh = (Get-Command gh.exe -CommandType Application -ErrorAction Stop).Source
+        $gh = Get-Command gh.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
     }
     $root = git rev-parse --show-toplevel
     if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($root) -ne $PSScriptRoot) {
