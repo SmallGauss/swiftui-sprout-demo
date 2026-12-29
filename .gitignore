@@ -1,0 +1,16 @@
+.tools/
+.runs/
+ci-output/
+.build/
+DerivedData/
+*.xcresult/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+.vscode/
+.env*
+*.p12
+*.mobileprovision
+*.p8
+__pycache__/
+*.pyc

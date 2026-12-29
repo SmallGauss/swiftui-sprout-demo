@@ -1,0 +1,424 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		5A9D1740ABCD00420000000A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		5A9D1740ABCD00420000000B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		5A9D1740ABCD00420000000C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A9D1740ABCD00420000000A,
+				5A9D1740ABCD00420000000B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A9D1740ABCD004200000065 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Sprout.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		5A9D1740ABCD004200000066 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sprout;
+			sourceTree = "<group>";
+		};
+		5A9D1740ABCD004200000067 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD004200000068 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD004200000069 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD00420000006E = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.sprout;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_KEY_CFBundleDisplayName = "小芽";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Debug;
+		};
+		5A9D1740ABCD00420000006F = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.sprout;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_KEY_CFBundleDisplayName = "小芽";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Release;
+		};
+		5A9D1740ABCD004200000070 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A9D1740ABCD00420000006E,
+				5A9D1740ABCD00420000006F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A9D1740ABCD004200000064 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A9D1740ABCD004200000070;
+			buildPhases = (
+				5A9D1740ABCD004200000067,
+				5A9D1740ABCD004200000068,
+				5A9D1740ABCD004200000069,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A9D1740ABCD004200000066,
+			);
+			name = Sprout;
+			productName = Sprout;
+			productReference = 5A9D1740ABCD004200000065;
+			productType = "com.apple.product-type.application";
+		};
+		5A9D1740ABCD0042000000C9 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = SproutTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		5A9D1740ABCD0042000000CA = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SproutTests;
+			sourceTree = "<group>";
+		};
+		5A9D1740ABCD0042000000CB = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD0042000000CC = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD0042000000CD = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD0042000000D2 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.sprout.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sprout.app/Sprout";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			};
+			name = Debug;
+		};
+		5A9D1740ABCD0042000000D3 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.sprout.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sprout.app/Sprout";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			};
+			name = Release;
+		};
+		5A9D1740ABCD0042000000D4 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A9D1740ABCD0042000000D2,
+				5A9D1740ABCD0042000000D3,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A9D1740ABCD0042000000CE = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A9D1740ABCD004200000001;
+			proxyType = 1;
+			remoteGlobalIDString = 5A9D1740ABCD004200000064;
+			remoteInfo = Sprout;
+		};
+		5A9D1740ABCD0042000000CF = {
+			isa = PBXTargetDependency;
+			target = 5A9D1740ABCD004200000064;
+			targetProxy = 5A9D1740ABCD0042000000CE;
+		};
+		5A9D1740ABCD0042000000C8 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A9D1740ABCD0042000000D4;
+			buildPhases = (
+				5A9D1740ABCD0042000000CB,
+				5A9D1740ABCD0042000000CC,
+				5A9D1740ABCD0042000000CD,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A9D1740ABCD0042000000CF,
+			);
+			fileSystemSynchronizedGroups = (
+				5A9D1740ABCD0042000000CA,
+			);
+			name = SproutTests;
+			productName = SproutTests;
+			productReference = 5A9D1740ABCD0042000000C9;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		5A9D1740ABCD00420000012D = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = SproutUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		5A9D1740ABCD00420000012E = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SproutUITests;
+			sourceTree = "<group>";
+		};
+		5A9D1740ABCD00420000012F = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD004200000130 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD004200000131 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A9D1740ABCD004200000136 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.sprout.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				TEST_TARGET_NAME = Sprout;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			};
+			name = Debug;
+		};
+		5A9D1740ABCD004200000137 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.sprout.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				TEST_TARGET_NAME = Sprout;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			};
+			name = Release;
+		};
+		5A9D1740ABCD004200000138 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A9D1740ABCD004200000136,
+				5A9D1740ABCD004200000137,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A9D1740ABCD004200000132 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A9D1740ABCD004200000001;
+			proxyType = 1;
+			remoteGlobalIDString = 5A9D1740ABCD004200000064;
+			remoteInfo = Sprout;
+		};
+		5A9D1740ABCD004200000133 = {
+			isa = PBXTargetDependency;
+			target = 5A9D1740ABCD004200000064;
+			targetProxy = 5A9D1740ABCD004200000132;
+		};
+		5A9D1740ABCD00420000012C = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A9D1740ABCD004200000138;
+			buildPhases = (
+				5A9D1740ABCD00420000012F,
+				5A9D1740ABCD004200000130,
+				5A9D1740ABCD004200000131,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A9D1740ABCD004200000133,
+			);
+			fileSystemSynchronizedGroups = (
+				5A9D1740ABCD00420000012E,
+			);
+			name = SproutUITests;
+			productName = SproutUITests;
+			productReference = 5A9D1740ABCD00420000012D;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5A9D1740ABCD004200000002 = {
+			isa = PBXGroup;
+			children = (
+				5A9D1740ABCD004200000066,
+				5A9D1740ABCD0042000000CA,
+				5A9D1740ABCD00420000012E,
+				5A9D1740ABCD004200000003,
+			);
+			sourceTree = "<group>";
+		};
+		5A9D1740ABCD004200000003 = {
+			isa = PBXGroup;
+			children = (
+				5A9D1740ABCD004200000065,
+				5A9D1740ABCD0042000000C9,
+				5A9D1740ABCD00420000012D,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5A9D1740ABCD004200000001 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					5A9D1740ABCD004200000064 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					5A9D1740ABCD0042000000C8 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 5A9D1740ABCD004200000064;
+					};
+					5A9D1740ABCD00420000012C = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 5A9D1740ABCD004200000064;
+					};
+				};
+			};
+			buildConfigurationList = 5A9D1740ABCD00420000000C;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				en,
+				Base,
+			);
+			mainGroup = 5A9D1740ABCD004200000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5A9D1740ABCD004200000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5A9D1740ABCD004200000064,
+				5A9D1740ABCD0042000000C8,
+				5A9D1740ABCD00420000012C,
+			);
+		};
+	};
+	rootObject = 5A9D1740ABCD004200000001;
+}
