@@ -10,6 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $savedPath = $env:PATH
 $savedHost = $env:GH_HOST
+$savedHttpsProxy = $env:HTTPS_PROXY
 $savedPrompt = $env:GH_PROMPT_DISABLED
 $savedGitPrompt = $env:GIT_TERMINAL_PROMPT
 $savedEncoding = [Console]::OutputEncoding
@@ -37,6 +38,8 @@ function Get-GitHubJson([string]$Endpoint) {
 Push-Location -LiteralPath $PSScriptRoot
 try {
     if ($RunId -and $Command -ne 'fetch') { throw 'Use -RunId only with fetch.' }
+    . (Join-Path $PSScriptRoot 'ci\windows-network.ps1')
+    $env:HTTPS_PROXY = Get-SproutHttpsProxy
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
     $env:GH_HOST = 'github.com'
     $env:GH_PROMPT_DISABLED = '1'
@@ -136,6 +139,7 @@ try {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
 } finally {
+    $env:HTTPS_PROXY = $savedHttpsProxy
     $env:PATH = $savedPath
     $env:GH_HOST = $savedHost
     $env:GH_PROMPT_DISABLED = $savedPrompt

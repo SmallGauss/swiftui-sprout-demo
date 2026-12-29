@@ -15,6 +15,8 @@
 
 需要 Git for Windows、PowerShell 5.1 或 7 和 GitHub CLI。当前交付的 Windows 工作目录已经带有本地 GitHub CLI，脚本依次查找 `.tools\gh\bin\gh.exe` 和 PATH 里的 `gh.exe`。从 GitHub 重新克隆时，可用 `winget install --id GitHub.cli -e` 安装后重开终端。无需在 Windows 安装 Xcode 或 Swift。
 
+脚本保留显式设置的代理环境变量。如果 Windows 已为 GitHub 网站、API 和下载域名统一配置了同一个本机回环代理，脚本会在运行期间沿用它，退出时恢复原有环境变量。不会更改系统网络设置。
+
 在项目根目录打开 PowerShell，先运行 `git remote -v`。按仓库状态选择一次即可。
 
 - **已经配置了自己的公开仓库**，运行 `.\ios.ps1 doctor` 检查登录和远程地址。运行 `.\ios.ps1 fetch` 获取当前提交的推送结果。

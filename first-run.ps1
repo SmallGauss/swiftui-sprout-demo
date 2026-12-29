@@ -5,6 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $oldHostName = $env:GH_HOST
+$oldHttpsProxy = $env:HTTPS_PROXY
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $env:GH_HOST = 'github.com'
@@ -14,6 +15,8 @@ try {
         Write-Host 'Review git log and git ls-files, then run .\first-run.ps1 -PublishPublicDemo'
         exit 0
     }
+    . (Join-Path $PSScriptRoot 'ci\windows-network.ps1')
+    $env:HTTPS_PROXY = Get-SproutHttpsProxy
     $gh = Join-Path $PSScriptRoot '.tools\gh\bin\gh.exe'
     if (-not (Test-Path -LiteralPath $gh -PathType Leaf)) {
         $gh = Get-Command gh.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
@@ -54,6 +57,7 @@ try {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
 } finally {
+    $env:HTTPS_PROXY = $oldHttpsProxy
     $env:GH_HOST = $oldHostName
     Pop-Location
 }
