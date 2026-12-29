@@ -12,5 +12,16 @@ xcuserdata/
 *.p12
 *.mobileprovision
 *.p8
+*.ipa
+*.cer
+*.pem
+*.key
+*.provisionprofile
+*.pfx
+*.xcarchive/
+*.keychain*
+*.secrets
+*.private.*
+private/
 __pycache__/
 *.pyc

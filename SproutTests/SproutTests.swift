@@ -2,6 +2,22 @@ import XCTest
 @testable import Sprout
 
 final class SproutTests: XCTestCase {
+    func testFlowerCountSurvivesReplantingWithoutDoubleCounting() {
+        var plant = SproutProgress()
+        plant.water()
+        plant.reset()
+        XCTAssertEqual(plant.flowers, 0)
+        for round in 1...2 {
+            for _ in 0..<SproutProgress.goal { plant.water() }
+            XCTAssertEqual(plant.flowers, round)
+            plant.undo()
+            XCTAssertEqual(plant.flowers, round - 1)
+            plant.water()
+            plant.reset()
+            XCTAssertEqual(plant.flowers, round)
+        }
+    }
+
     func testWateringSequenceAndBounds() {
         enum Action { case start, water, undo, reset }
         let steps: [(Action, Int, Bool)] = [

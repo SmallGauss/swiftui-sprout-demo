@@ -65,6 +65,16 @@ private struct GardenView: View {
             Label("小芽", systemImage: "leaf.fill")
                 .font(.title2.bold())
             Spacer()
+            if plant.flowers > 0 {
+                Text(verbatim: "已开花 \(plant.flowers) 朵")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color(rgb: 0x87422E))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Color(rgb: 0xFBE4D3), in: Capsule())
+                    .accessibilityIdentifier("flowers")
+                Spacer()
+            }
             Button {
                 plant.undo()
             } label: {

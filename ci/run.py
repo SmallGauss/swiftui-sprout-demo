@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ci-output"
 SHOTS = ("01-start", "02-watered", "03-grown")
 PNG = b"\x89PNG\r\n\x1a\n"
-PROJECT = ["xcodebuild", "-project", "Sprout.xcodeproj", "-scheme", "Sprout"]
+PROJECT = ["xcodebuild", "-project", os.environ.get("SPROUT_PROJECT", "Sprout.xcodeproj"),
+           "-scheme", "Sprout"]
 
 
 def execute(args, log, timeout=90):
@@ -116,7 +117,8 @@ def summarize(problems, device):
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             if re.search(r"\berror:|\bfatal error\b|Test Case .*failed|Testing failed:|"
                          r"Failed to (?:build|install|launch)|\*\* .* FAILED \*\*", line, re.I):
-                errors.append(line.replace(str(ROOT) + "/", "").strip()[:1000])
+                project_dir = str(Path(PROJECT[2]).resolve().parent)
+                errors.append(line.replace(project_dir + "/", "").replace(str(ROOT) + "/", "").strip()[:1000])
     lines = list(dict.fromkeys(errors))[:60] + problems
     if not problems:
         lines = ["Build, unit tests, UI tests and all three screenshots passed."]
@@ -161,8 +163,8 @@ def run(temp):
                                "--path", result], "tests.json")
             stats = json.loads(summary)
             print("Passed:", stats.get("passedTests"), "Failed:", stats.get("failedTests"))
-            if stats.get("failedTests", 0) or stats.get("passedTests", 0) < 3:
-                problems.append("Expected at least three passing tests. See tests.json.")
+            if stats.get("failedTests", 0) or stats.get("passedTests", 0) < 4:
+                problems.append("Expected at least four passing tests. See tests.json.")
         except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
             problems.append(f"Cannot read test summary: {exc}")
         try:
@@ -180,6 +182,6 @@ def run(temp):
 
 if __name__ == "__main__":
     # A fresh checkout prevents stale screenshots from passing a later run.
-    OUT.mkdir(exist_ok=False)
+    OUT.mkdir(exist_ok=bool(os.environ.get("SPROUT_PROJECT")))
     with tempfile.TemporaryDirectory(prefix="sprout-") as directory:
         sys.exit(run(Path(directory)))

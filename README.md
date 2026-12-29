@@ -1,64 +1,60 @@
-# 小芽 · Sprout
+# 小芽 · 在 Windows 开发原生 SwiftUI 应用
 
-用 Windows 编辑原生 SwiftUI 应用，把编译和测试交给 GitHub Actions 的 macOS 运行器。小芽每次浇水都会变化，浇三次后开花。可以撤销上次浇水，也可以在开花后重新种植。
+给小芽浇三次水，它会开花。撤销后可以重新浇水，点「再种一株」会保留本次打开 App 以来的开花数。数据只存在内存里。最低支持 iOS 17。
 
-## 一次构建会做什么
+## 在 Windows 上运行
 
-1. 在标准 `macos-26` 运行器上用 CoreSimulator 选择 iPhone，优先使用最新可用系统上的 iPhone 17 Pro。没有预建设备时，使用已安装的 iOS 运行时创建设备。
-2. 构建 App 和两个测试目标，再启动选中的模拟器，运行 XCTest 与 XCUITest。两项单元测试检查上下界、撤销和重置，一项界面测试操作真实按钮并核对文案和状态。
-3. 从测试附件导出初始、首次浇水和开花三张 PNG。任一阶段失败、测试通过数不足三项或截图缺失，工作流都返回失败。已生成的日志和截图仍会尝试上传。
-4. Windows 助手按提交 SHA 查找运行记录，等待结果并下载到 `.runs/<运行编号>-<尝试次数>/`。相同分支的新推送会取消旧的未完成运行。
+需要 Git for Windows、PowerShell 5.1 或 7、GitHub CLI。脚本优先使用本地 `.tools\gh\bin\gh.exe`，也支持 PATH 里的 `gh.exe`。重新克隆时可通过 `winget install --id GitHub.cli -e` 安装后重开终端。Windows 不需要安装 Xcode、Swift 或苹果证书。
 
-这是按提交启动的临时构建环境。Windows 上可以查看代码、错误和静态截图。交互操作由 UI 测试脚本执行，运行结束后云端虚拟机会回收。
+在项目目录打开 PowerShell，首次执行 `.\first-run.ps1` 完成 GitHub 登录并检查仓库。已经登录则直接运行 `.\ios.ps1 doctor`。两个命令都不会创建或公开仓库。已有代理变量会保留，否则脚本可在进程内沿用 Windows 对 GitHub 域名统一配置的本机回环代理。
 
-## 第一次使用
+| Windows 命令 | 作用 |
+| --- | --- |
+| `.\ios.ps1 push` | 推送当前分支已提交的代码。仅用于下方公开演示仓库，工作区须干净 |
+| `.\ios.ps1 dispatch` | 通过 GitHub CLI 重新构建远端与本地一致的 HEAD，无需新提交。已有相同提交正在运行时会提示运行编号 |
+| `.\ios.ps1 fetch` | 等待当前提交的推送构建并取回结果 |
+| `.\ios.ps1 fetch -RunId 123456789` | 用运行页面网址中的实际编号替换示例数字，下载指定运行的结果，包括手动触发的运行 |
 
-需要 Git for Windows、PowerShell 5.1 或 7 和 GitHub CLI。当前交付的 Windows 工作目录已经带有本地 GitHub CLI，脚本依次查找 `.tools\gh\bin\gh.exe` 和 PATH 里的 `gh.exe`。从 GitHub 重新克隆时，可用 `winget install --id GitHub.cli -e` 安装后重开终端。无需在 Windows 安装 Xcode 或 Swift。
+这些命令会等待结果并将文件下载到 `.runs/<运行编号>-<尝试次数>/`。查看 `screenshots` 中的三张全屏图，或取用 `Sprout-unsigned.ipa`。助手会核对 SHA-256。云端只保留产物一天，本地下载不受此限制。每次运行会分配临时 macOS 主机，可能需要排队。Windows 无法直接操作云端桌面或打开 iOS 模拟器。
 
-脚本保留显式设置的代理环境变量。如果 Windows 已为 GitHub 网站、API 和下载域名统一配置了同一个本机回环代理，脚本会在运行期间沿用它，退出时恢复原有环境变量。不会更改系统网络设置。
+## 修改代码和排错
 
-在项目根目录打开 PowerShell，先运行 `git remote -v`。按仓库状态选择一次即可。
+[SwiftUI 画面](Sprout/SproutApp.swift)和[计数逻辑](Sprout/SproutProgress.swift)分开维护。[单元测试](SproutTests/SproutTests.swift)覆盖计数上下界、撤销、重新浇水及重复种植。[界面测试](SproutUITests/SproutUITests.swift)用无障碍标识点击按钮，检查标题、进度、开花计数和重置结果，保存三张截图。
 
-- **已经配置了自己的公开仓库**，运行 `.\ios.ps1 doctor` 检查登录和远程地址。运行 `.\ios.ps1 fetch` 获取当前提交的推送结果。
-- **只有独立的本地 Git 仓库，没有远程地址**，先检查 `git log --oneline` 和 `git ls-files`。确认提交历史可以公开后，运行下面的首次发布命令。按 GitHub 官方设备页提示完成登录。脚本会在当前账号下新建公开仓库 `swiftui-sprout-demo` 并首次推送，不会覆盖同名仓库。若已经创建成功但推送中断，继续运行 `.\ios.ps1 push`。
-
-```powershell
-.\first-run.ps1 -PublishPublicDemo
-```
-
-如果本机执行策略拦截了已检查的本地脚本，可仅为本次进程运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ios.ps1 doctor`。不需要更改系统执行策略。
-
-## 日常开发
-
-用 VS Code 打开当前目录。界面和绘图在 [SproutApp.swift](Sprout/SproutApp.swift)，计数逻辑在 [SproutProgress.swift](Sprout/SproutProgress.swift)。Xcode 使用文件夹同步，新建的 Swift 文件放入对应目标目录即可。测试分别位于 [SproutTests](SproutTests) 和 [SproutUITests](SproutUITests)。
-
-例如，修改 `SproutApp.swift` 的说明文字，检查差异，提交后再推送。Windows 脚本不会替你暂存或提交文件。
+例如，修改浇水提示后只提交已经检查过的文件。
 
 ```powershell
 git diff
 git add -- Sprout/SproutApp.swift
-git commit -m "Adjust the watering hint"
+git diff --cached
+git commit -m "Adjust watering hint"
 .\ios.ps1 push
 ```
 
-推送到 `main` 和 `dev/**` 均自动构建。也可以在 GitHub 的 **Actions → Sprout iOS → Run workflow** 手动运行。若终端关闭，使用 `.\ios.ps1 fetch` 继续等待当前提交。手动运行或查阅旧记录时，使用 `.\ios.ps1 fetch -RunId 123456789`，把数字换成运行页面网址末尾的编号。
+构建失败时，先看 `errors.txt` 里第一条有效诊断和行号，再核对对应日志。修复后提交并重新推送。可让开发助手读取指定运行的日志并继续修改和复测。工作流自身只有仓库读取权限，不会自动改写代码、发布 Release 或无限重试。
 
-## 怎么定位失败
-
-| 下载目录中的文件 | 用途 |
+| 阶段 | 下载文件 |
 | --- | --- |
-| `errors.txt` | 先看第一条错误、相对文件路径和行号。成功时给出通过提示 |
-| `xcode.log`、`simulators.json`、`device.txt`、`boot.log` | 复核 Xcode、可用目标、选中的模拟器和启动过程 |
-| `build.log`、`test.log` | 查看完整编译输出和测试过程。若编译失败，不会生成测试日志 |
-| `tests.json`、`attachments.json`、`export.log` | 复核通过数、失败信息和截图导出记录 |
-| `screenshots/01-start.png`、`02-watered.png`、`03-grown.png` | 查看模拟器上三个阶段的全屏截图 |
-| `actions.log` | 若构建产物未生成或已过期，助手会尝试下载运行日志 |
+| 工程生成和模拟器选择 | `generate.log`、`xcode.log`、`simulators.json`、`device.txt` |
+| 编译与启动 | `build.log`、`boot.log` |
+| 测试和截图 | `test.log`、`tests.json`、`attachments.json`、`export.log`、`screenshots/` |
+| 真机构建 | `device-build.log`、`ipa.json`、`Sprout-unsigned.ipa` 和校验文件 |
+| 无可用产物时 | 助手尝试将 GitHub Actions 日志下载成 `actions.log` |
 
-修复时先改第一条有效报错对应的源码，再执行 `git diff`、`git add -- <改过的文件>`、`git commit -m "Fix build"`、`.\ios.ps1 push`。如果是文案改动引发界面断言失败，核对 [界面测试](SproutUITests/SproutUITests.swift) 后再调整预期。也可把运行编号交给开发助手，请它读取本地日志、修复并重新运行。流水线本身不会自动改写代码或无限重试。
+## 模板与工具
 
-## 费用与隐私
+[工程配置](project.yml)、资源目录及打包方法改编自 [hoangnd107/ios-swiftui-app-template](https://github.com/hoangnd107/ios-swiftui-app-template/tree/ee99d6508ce6d3a75a12b0c3fff8ac5089edf0f2)，保留 [MIT 许可](ThirdParty/ios-swiftui-app-template/LICENSE) 和示例图标。工作流校验 [XcodeGen 2.49.1](https://github.com/yonaskolb/XcodeGen/releases/tag/2.49.1) 下载摘要，在临时目录根据 `project.yml` 生成独立工程。模拟器和真机构建使用同一份新工程。仓库原有的 `.xcodeproj` 只供旧版兼容，云端以模板为准。
 
-- [GitHub 的计费说明](https://docs.github.com/en/actions/concepts/billing-and-usage)将公开仓库的标准托管运行器列为免费。工作流只允许公开仓库，使用 [标准 macOS 运行器](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)，不使用大型运行器、定时任务或付费服务。单次任务上限 20 分钟，云端构建产物设置为保留 1 天，下载到本机的文件可继续使用。
-- 公开仓库的代码、提交记录、日志和界面内容均应按公开信息处理。不要提交私钥、证书、真实用户数据或私有业务代码。`.tools/`、`.runs/` 和常见密钥文件已加入忽略清单，提交前仍需查看 `git diff --cached`。
-- 仅针对 iOS 模拟器，使用 Xcode 的本地模拟器签名机制，不配置 Apple 付费开发者账号、真机安装证书、App Store 发布或开发者密钥。
-- 如果仓库改为私有，工作流将跳过，Windows 助手也会拒绝推送。不要依赖私人仓库的剩余额度来保证零费用。
+在 Windows 可以选装 [OpenAI 的 SwiftUI 子技能](https://github.com/openai/plugins/tree/main/plugins/build-ios-apps)及 [AvdLee 的 SwiftUI 指南](https://github.com/AvdLee/SwiftUI-Agent-Skill)。技能是开发工具的本机配置，未放入仓库。模拟器在 GitHub 的 Mac 上由 Xcode、CoreSimulator 和 XCTest 驱动，无需在 Windows 启动 XcodeBuildMCP 或 [ios-simulator-skill](https://github.com/conorluddy/ios-simulator-skill)。
+
+## iPhone 安装边界
+
+[真机打包脚本](ci/package_ipa.py)单独使用 `iphoneos` 和 Release，关闭签名。它检查压缩包、Info.plist、可执行权限、arm64 Mach-O 的 iOS 平台标记以及描述文件。若本机装有 Python 3，可在项目根目录运行 `python ci/package_ipa.py "<IPA 的完整路径>"` 复查。
+
+**未签名 IPA 不能直接点开安装。** Windows 端可以自行评估 [Sideloadly](https://sideloadly.io/) 等第三方工具，在本机用自己的 Apple 账户重新签名并安装到受信任的 iPhone。按设备提示启用开发者模式。根据 [Apple 免费个人团队限制](https://developer.apple.com/help/account/basics/about-your-developer-account)，描述文件通常 7 天到期，需要重新签装。请勿将 Apple 账户密码、验证码、私钥或设备资料发到聊天或仓库。
+
+## 费用和隐私
+
+仅 [SmallGauss/swiftui-sprout-demo](https://github.com/SmallGauss/swiftui-sprout-demo) 这个公开演示仓库允许脚本推送和触发云端运行。推送 `main` 或 `dev/**` 会自动构建，同一分支的新运行会取代旧运行。使用[公开仓库的免费标准运行器](https://docs.github.com/en/actions/concepts/billing-and-usage) `macos-26`，每次作业上限 27 分钟，无定时构建或付费服务。
+
+**不要把私人代码放入这个公开仓库。** 提交、日志、截图和 IPA 均应按公开内容处理。私有项目请另建本地目录和独立私有仓库，核对 GitHub 计算与存储额度及超额停用设置后，再单独配置工作流。公开演示的权限设置不会自动套用到私人项目。

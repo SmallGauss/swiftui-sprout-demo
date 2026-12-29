@@ -45,8 +45,10 @@ final class SproutUITests: XCTestCase {
         expectStage(2, "冒出花苞了")
         water.tap()
         expectStage(3, "开花啦！")
+        XCTAssertEqual(app.staticTexts["flowers"].label, "已开花 1 朵")
         capture("03-grown")
         reset.tap()
         expectStage(0, "等一场小雨")
+        XCTAssertEqual(app.staticTexts["flowers"].label, "已开花 1 朵")
     }
 }

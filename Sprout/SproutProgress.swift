@@ -2,6 +2,8 @@
 struct SproutProgress: Equatable {
     static let goal = 3
     private(set) var count = 0
+    private(set) var harvested = 0
+    var flowers: Int { harvested + (isBlooming ? 1 : 0) }
     var isBlooming: Bool { count == Self.goal }
 
     mutating func water() {
@@ -13,6 +15,7 @@ struct SproutProgress: Equatable {
     }
 
     mutating func reset() {
+        if isBlooming { harvested += 1 }
         count = 0
     }
 }
